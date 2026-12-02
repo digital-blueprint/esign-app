@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.7.0
+
 - Sign up to 10 PDFs with matching signature text in a single qualified signing
   step.
 - Choose from the official and qualified signing profiles available to your
