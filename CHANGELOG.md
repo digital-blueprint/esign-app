@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Sign up to 10 PDFs with matching signature text in a single qualified signing
+  step.
+- Choose from the official and qualified signing profiles available to your
+  account. The selected profile determines the signature preview and whether
+  annotations and manual placement are available.
+- Simplify the signature placement controls, improve preview rendering on small
+  screens and high-resolution displays, and show a placeholder when a preview
+  is unavailable.
+- Add an invoice-number annotation field, simplify the annotation dialog, and fix
+  annotations in newer PDF versions.
 - Create queued and failed file controls in column formatters so they survive
   responsive collapse without resize or Toolkit restoration workarounds (task #76620).
 - Fix download buttons disappearing when signed-file table columns are collapsed
