@@ -45,6 +45,26 @@ To use the Nextcloud functionality you need a running Nextcloud server with the
 
 ## Using this app as pre-built package
 
+### npm prereleases
+
+To publish changes from `main` before the next stable release, open the
+[Build and Test workflow](https://github.com/digital-blueprint/esign-app/actions/workflows/build-test-publish.yml),
+choose **Run workflow** with the `main` branch, and enable **Publish an npm prerelease from main without deploying**.
+You can also start the run with the GitHub CLI:
+
+```bash
+gh workflow run build-test-publish.yml --ref main -f publish_prerelease=true
+```
+
+After the checks pass, CI publishes a unique version under the npm `next` tag and reports the
+exact version and commit in the run summary. This does not update `latest` or trigger a deployment.
+In a consumer such as eSign for Nextcloud, replace `<version>` with the version from the summary,
+then commit the updated `package.json` and `package-lock.json`:
+
+```bash
+npm install --save-exact '@digital-blueprint/esign-app@<version>'
+```
+
 ### Install app
 
 If you want to install the DBP Signature App in a new folder `signature-app` with a path prefix `/` you can call:

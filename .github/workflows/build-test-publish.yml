@@ -1,5 +1,13 @@
 name: Build and Test
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish_prerelease:
+        description: Publish an npm prerelease from main without deploying
+        type: boolean
+        default: false
 
 jobs:
   test:
@@ -47,7 +55,9 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     needs: [test]
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/demo' || github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/production'
+    if: |
+      github.ref == 'refs/heads/main' ||
+      (!inputs.publish_prerelease && (github.ref == 'refs/heads/demo' || github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/production'))
     environment: ${{ github.ref_name }}
 
     permissions:
@@ -68,7 +78,7 @@ jobs:
           cache: "npm"
 
       - name: Publish to NPM
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && !inputs.publish_prerelease
         run: |
           if npx --yes can-npm-publish --verbose; then
             npm install -g npm@latest
@@ -77,8 +87,19 @@ jobs:
             npm publish
           fi
 
+      - name: Publish npm prerelease
+        if: github.ref == 'refs/heads/main' && inputs.publish_prerelease
+        run: |
+          npm install -g npm@latest
+          npm ci
+          npm version prerelease --preid "next.${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}" --no-git-tag-version
+          npm run build
+          npm publish --tag next
+          version=$(node -p 'require("./package.json").version')
+          printf 'Published **@digital-blueprint/esign-app@%s** from commit %s.\n' "$version" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Deploy and wait for completion
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/demo' || github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/production'
+        if: ${{ !inputs.publish_prerelease }}
         uses: digital-blueprint/gitlab-pipeline-trigger-action@v1
         with:
           host: "gitlab.tugraz.at"
