@@ -2,6 +2,7 @@
     "annotation-button-title": "Annotation hinzufügen",
     "annotation-view": {
         "close-button-title": "Schließen",
+        "comment-placeholder": "Hier gewünschte Anmerkung einfügen",
         "delete-all-button-text": "Alle entfernen",
         "delete-all-button-title": "Alle entfernen",
         "empty-annotation-message": "Bitte tragen Sie einen Wert für die gewählte Anmerkung ein.",

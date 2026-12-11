@@ -2,6 +2,7 @@
     "annotation-button-title": "Add annotation",
     "annotation-view": {
         "close-button-title": "Close",
+        "comment-placeholder": "Insert comment here",
         "delete-all-button-text": "Clear all",
         "delete-all-button-title": "Clear all",
         "empty-annotation-message": "Please enter a value for the selected annotation.",

@@ -306,6 +306,7 @@ export const ANNOTATION_TYPE_IDS = Object.freeze({
     REFERENCE_NUMBER: 'bbe3a371',
     INTENDED_USE: '85a4eb4c',
     INVOICE_NUMBER: '3c8da7b4',
+    COMMENT: '584e079f', // TODO how were the other values generated? For this sha256sum was used
 });
 
 /**
@@ -319,6 +320,7 @@ export const getAnnotationTypes = () => {
     i18n.t('annotation-view.reference-number-placeholder');
     i18n.t('annotation-view.intended-use-placeholder');
     i18n.t('annotation-view.invoice-number-placeholder');
+    i18n.t('annotation-view.comment-placeholder');
 
     const types = {
         [ANNOTATION_TYPE_IDS.REFERENCE_NUMBER]: {
@@ -341,6 +343,13 @@ export const getAnnotationTypes = () => {
                 en: 'Invoice number',
             },
             placeholderTextId: 'annotation-view.invoice-number-placeholder',
+        },
+        [ANNOTATION_TYPE_IDS.COMMENT]: {
+            name: {
+                de: 'Anmerkungen',
+                en: 'Comment',
+            },
+            placeholderTextId: 'annotation-view.comment-placeholder',
         },
     };
 
