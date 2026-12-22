@@ -528,6 +528,16 @@ class QualifiedSignaturePdfUpload extends ScopedElementsMixin(DBPSignatureLitEle
         e.preventDefault();
     }
 
+    cancelPDFPreview() {
+        const preview = /** @type {PdfPreview|null} */ (this._('dbp-pdf-preview'));
+        preview?.sendCancelEvent();
+    }
+
+    acceptPDFPreview() {
+        const preview = /** @type {PdfPreview|null} */ (this._('dbp-pdf-preview'));
+        preview?.sendAcceptEvent();
+    }
+
     render() {
         const i18n = this._i18n;
 
@@ -982,6 +992,7 @@ class QualifiedSignaturePdfUpload extends ScopedElementsMixin(DBPSignatureLitEle
                         <dbp-modal
                             id="pdf-preview"
                             modal-id="pdf-preview-modal"
+                            sticky-footer
                             class="modal--pdf-preview"
                             title="${
                                 this.withSigBlock
@@ -994,6 +1005,7 @@ class QualifiedSignaturePdfUpload extends ScopedElementsMixin(DBPSignatureLitEle
                                     subscribe="auth"
                                     lang="${this.lang}"
                                     allow-signature-rotation
+                                    hide-footer-buttons
                                     entry-point-url="${this.entryPointUrl}"
                                     profile-id="${this.selectedProfile}"
                                     preview-scale="0.375"
@@ -1001,6 +1013,23 @@ class QualifiedSignaturePdfUpload extends ScopedElementsMixin(DBPSignatureLitEle
                                     ?signature-invisible="${this.getInvisibilityOfSelectedProfile()}"
                                     @dbp-pdf-preview-accept="${this.storePDFData}"
                                     @dbp-pdf-preview-cancel="${this.hidePDF}"></dbp-pdf-preview>
+                            </div>
+                            <div slot="footer" class="sticky-footer">
+                                <button
+                                    class="button is-secondary"
+                                    id="cancel-signature-button"
+                                    @click="${() => this.cancelPDFPreview()}"
+                                    title="${i18n.t('button-close-text')}">
+                                    <dbp-icon name="close" aria-hidden="true"></dbp-icon>
+                                    ${i18n.t('button-cancel-text')}
+                                </button>
+                                <button
+                                    class="button is-primary"
+                                    id="save-signature-button"
+                                    @click="${() => this.acceptPDFPreview()}">
+                                    <dbp-icon name="save" aria-hidden="true"></dbp-icon>
+                                    ${i18n.t('pdf-preview.save')}
+                                </button>
                             </div>
                         </dbp-modal>
                         <!-- Annotation view -->
