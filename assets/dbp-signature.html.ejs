@@ -152,19 +152,23 @@
         </div>
         <div slot="logo">
             <style>
-            [slot="logo"] {
-                display: flex;
-                height: 100%;
-                justify-content: end;
-            }
+                [slot="logo"] {
+                    display: flex;
+                    height: 100%;
+                    justify-content: end;
+                }
 
-            .logo-dark, .light-theme .logo-dark, .dark-theme .logo-light {
-                display: none;
-            }
+                [slot="logo"] img {
+                    width: 50px;
+                }
 
-            .logo-light, .light-theme .logo-light, .dark-theme .logo-dark {
-                display: block;
-            }
+                .logo-dark, .light-theme .logo-dark, .dark-theme .logo-light {
+                    display: none;
+                }
+
+                .logo-light, .light-theme .logo-light, .dark-theme .logo-dark {
+                    display: block;
+                }
             </style>
 
             <img class="logo-light" src="<%= getPrivateUrl('dbp_logo_small_on_white.svg') %>" alt="Digital Blueprint - A University toolbox logo">
