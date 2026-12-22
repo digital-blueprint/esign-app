@@ -63,6 +63,7 @@ export class PdfPreview extends AuthMixin(
         this.fabric = null;
         this.profileLanguage = '';
         this.signatureInvisible = false;
+        this.hideFooterButtons = false;
         /** @type {FabricImage|null} */
         this.previewImage = null;
         this.fakeAnnotations = false;
@@ -94,6 +95,7 @@ export class PdfPreview extends AuthMixin(
             profileId: {type: String, attribute: 'profile-id'},
             allowSignatureRotation: {type: Boolean, attribute: 'allow-signature-rotation'},
             previewScale: {type: Number, attribute: 'preview-scale'},
+            hideFooterButtons: {type: Boolean, attribute: 'hide-footer-buttons'},
             showSignaturePlacementDescription: {type: Boolean},
             signaturePlacementMode: {type: String, attribute: false},
             annotations: {type: Array, attribute: false},
@@ -844,15 +846,16 @@ export class PdfPreview extends AuthMixin(
                 const originalViewport = page.getViewport({scale: 1});
                 this.currentPageOriginalHeight = originalViewport.height;
 
-                // Determine the width of the grid column that holds the canvas
-                // (the "3fr" column). We can't measure #column-wrapper directly
+                // Determine the width of the grid column that holds the canvas.
+                // We can't measure #column-wrapper directly
                 // because on the first showPage() call .pdf-container is still
                 // display:none (isPageLoaded === false), so its children report a
                 // clientWidth of 0, which would collapse the signature image to
                 // zero size. Instead we derive the column width from
                 // #pdf-main-container, which is always laid out and is the query
-                // container (container-name: pdf-preview) that drives the layout,
-                // mirroring the .pdf-container grid (grid-template-columns: 3fr 2fr;
+                // container (container-name: pdf-preview) that drives the layout.
+                // This mirrors the .pdf-container grid (grid-template-columns:
+                // repeat(2, minmax(0, 1fr));
                 // gap: 20px; padding-right: 10px).
                 const GRID_GAP = 20;
                 const GRID_PADDING_RIGHT = 10;
@@ -867,7 +870,7 @@ export class PdfPreview extends AuthMixin(
                     // the canvas spans the full container width.
                     canvasColumnWidth = containerWidth - GRID_PADDING_RIGHT;
                 } else {
-                    // 3fr of (available width after gap + right padding)
+                    // Half of the available width after gap and right padding.
                     const available = containerWidth - GRID_GAP - GRID_PADDING_RIGHT;
                     canvasColumnWidth = available * (3 / 5);
                 }
@@ -1245,13 +1248,10 @@ export class PdfPreview extends AuthMixin(
                 display: flex;
                 flex-direction: column;
                 flex-wrap: wrap;
-                gap: 2rem;
+                gap: 0.75rem;
                 container-type: inline-size;
                 container-name: action-container;
                 height: 100%;
-            }
-            .action-container > :last-child {
-                margin-top: auto;
             }
 
             .positioning-type {
@@ -1269,17 +1269,12 @@ export class PdfPreview extends AuthMixin(
             .positioning-type-options {
                 display: flex;
                 flex-direction: column;
-                gap: 0.5em;
+                gap: 0.2em;
             }
 
             .positioning-type-options,
             .nav-buttons {
                 padding-left: 0.75rem;
-            }
-
-            #rotate-signature-button {
-                margin-top: calc(10px - 2rem);
-                margin-left: 0.75rem;
             }
 
             .positioning-type-options label {
@@ -1300,6 +1295,7 @@ export class PdfPreview extends AuthMixin(
                 justify-content: flex-start;
                 flex-grow: 1;
                 flex-wrap: nowrap;
+                padding-bottom: 5px;
             }
 
             .signature-description,
@@ -1312,7 +1308,12 @@ export class PdfPreview extends AuthMixin(
                 display: flex;
                 justify-content: space-between;
                 gap: 10px;
-                width: 100%;
+            }
+
+            .footer-btn .button {
+                min-width: 0;
+                max-width: 100%;
+                white-space: normal;
             }
 
             .buttons .page-info {
@@ -1335,13 +1336,19 @@ export class PdfPreview extends AuthMixin(
                 grid-area: 1 / 2;
                 display: flex;
                 flex-direction: column;
+                container: pdf-meta / inline-size;
+            }
+
+            #pdf-meta,
+            #column-wrapper {
+                min-width: 0;
             }
 
             .pdf-container {
                 display: grid;
                 grid-template-columns: 3fr 2fr;
-                padding-right: 10px;
-                gap: 20px;
+                padding-right: 30px;
+                gap: 50px;
                 padding-bottom: 7px;
             }
 
@@ -1349,6 +1356,14 @@ export class PdfPreview extends AuthMixin(
                span the full width. */
             .pdf-container.view-only {
                 grid-template-columns: 1fr;
+            }
+
+            /* Stack the footer actions before their combined widths overflow. */
+            @container pdf-meta (max-width: 300px) {
+                .footer-btn {
+                    flex-direction: column;
+                    align-items: stretch;
+                }
             }
 
             .error-message {
@@ -1408,14 +1423,13 @@ export class PdfPreview extends AuthMixin(
                 .pdf-container {
                     display: flex;
                     flex-direction: column;
+                    padding-right: 8px;
                 }
 
                 .action-container {
-                    padding-bottom: 10px;
+                    padding-bottom: 5px;
                     display: flex;
                     flex-direction: column;
-                    flex-flow: wrap;
-                    align-items: end;
                     justify-content: space-between;
                 }
                 .positioning-type {
@@ -1538,27 +1552,37 @@ export class PdfPreview extends AuthMixin(
                                     }
                                 </p>
                             </div>
-                            <div class="footer-btn">
-                                <button
-                                    class="button is-cancel"
-                                    id="cancel-signature-button"
-                                    @click="${() => {
-                                        this.sendCancelEvent();
-                                    }}"
-                                    title="${i18n.t('button-close-text')}">
-                                    <dbp-icon name="close" aria-hidden="true"></dbp-icon>
-                                    ${i18n.t('button-cancel-text')}
-                                </button>
-                                <button
-                                    class="button is-primary"
-                                    id="save-signature-button"
-                                    @click="${() => {
-                                        this.sendAcceptEvent();
-                                    }}">
-                                    <dbp-icon name="save" aria-hidden="true"></dbp-icon>
-                                    ${i18n.t('pdf-preview.save')}
-                                </button>
-                            </div>
+                            ${
+                                this.hideFooterButtons
+                                    ? ''
+                                    : html`
+                                          <div class="footer-btn">
+                                              <button
+                                                  class="button is-cancel"
+                                                  id="cancel-signature-button"
+                                                  @click="${() => {
+                                                      this.sendCancelEvent();
+                                                  }}"
+                                                  title="${i18n.t('button-close-text')}">
+                                                  <dbp-icon
+                                                      name="close"
+                                                      aria-hidden="true"></dbp-icon>
+                                                  ${i18n.t('button-cancel-text')}
+                                              </button>
+                                              <button
+                                                  class="button is-primary"
+                                                  id="save-signature-button"
+                                                  @click="${() => {
+                                                      this.sendAcceptEvent();
+                                                  }}">
+                                                  <dbp-icon
+                                                      name="save"
+                                                      aria-hidden="true"></dbp-icon>
+                                                  ${i18n.t('pdf-preview.save')}
+                                              </button>
+                                          </div>
+                                      `
+                            }
                         </div>
                         <div class="pagination-mobile">${this.renderPagination()}</div>
                     </div>

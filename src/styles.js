@@ -145,8 +145,20 @@ export function getSignatureCss() {
         }
 
         .modal--pdf-preview {
-            --dbp-modal-max-width: 768px;
-            --dbp-modal-min-width: min(75vw, 768px);
+            --dbp-modal-max-width: 850px;
+            --dbp-modal-min-width: min(75vw, 850px);
+        }
+
+        #pdf-preview .sticky-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        #pdf-preview .sticky-footer .button {
+            min-width: 0;
+            max-width: 100%;
+            white-space: normal;
         }
 
         .modal--annotation-view {
@@ -276,7 +288,14 @@ export function getSignatureCss() {
         @media only screen and (max-width: 900px) {
             .modal--pdf-preview {
                 --dbp-modal-max-width: 85vw;
-                --dbp-modal-min-width: min(85vw, 768px);
+                --dbp-modal-min-width: min(85vw, 850px);
+            }
+        }
+
+        @media only screen and (max-width: 480px) {
+            #pdf-preview .sticky-footer {
+                flex-direction: column;
+                align-items: stretch;
             }
         }
 
@@ -287,6 +306,9 @@ export function getSignatureCss() {
                 left: 10px;
                 right: 10px;
                 bottom: inherit;
+            }
+            #pdf-preview .sticky-footer {
+                padding-top: 10px;
             }
         }
 
